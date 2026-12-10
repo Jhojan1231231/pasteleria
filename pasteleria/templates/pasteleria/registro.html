@@ -1,0 +1,15 @@
+{% extends 'pasteleria/base.html' %}
+
+{% block contenido %}
+
+<h1>Crear cuenta</h1>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ formulario.as_p }}
+
+    <button type="submit">Registrarme</button>
+</form>
+
+{% endblock %}

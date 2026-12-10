@@ -1,7 +1,8 @@
 from django import forms
 from django.utils import timezone
 from .models import Encargo
-
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 
 class EncargoForm(forms.ModelForm):
 
@@ -66,3 +67,52 @@ class EncargoForm(forms.ModelForm):
             )
 
         return cantidad
+    
+
+
+class RegistroForm(UserCreationForm):
+
+    class Meta:
+        model = User
+        fields = ['username', 'first_name', 'email']
+
+        labels = {
+            'username': 'Nombre de usuario',
+            'first_name': 'Nombre completo',
+            'email': 'Correo electrónico',
+        }
+
+        widgets = {
+            'username': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Crea tu usuario'
+            }),
+            'first_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ingresa tu nombre'
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'ejemplo@correo.com'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['email'].required = True
+        self.fields['first_name'].required = True
+
+        self.fields['password1'].label = 'Contraseña'
+        self.fields['password2'].label = 'Confirmar contraseña'
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                'Este correo electrónico ya está registrado.'
+            )
+
+        return email
+    

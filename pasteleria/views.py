@@ -3,6 +3,8 @@ from .models import Encargo, Producto, Linea
 from .forms import EncargoForm
 from django.db import transaction
 from django.shortcuts import redirect
+from django.contrib.auth import login
+from .forms import RegistroForm
 
 def catalogo(request):
 
@@ -109,4 +111,21 @@ def comprobante(request, codigo):
         contexto
     )
     
-    
+def registro(request):
+    if request.method == 'POST':
+        formulario = RegistroForm(request.POST)
+
+        if formulario.is_valid():
+            usuario = formulario.save()
+            login(request, usuario)
+
+            return redirect('catalogo')
+
+    else:
+        formulario = RegistroForm()
+
+    return render(
+        request,
+        'pasteleria/registro.html',
+        {'formulario': formulario}
+    )    

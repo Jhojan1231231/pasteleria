@@ -1,3 +1,4 @@
+from django.http import request
 from django.shortcuts import render, get_object_or_404
 from .models import Encargo, Producto, Linea
 from .forms import EncargoForm
@@ -5,6 +6,7 @@ from django.db import transaction
 from django.shortcuts import redirect
 from django.contrib.auth import login
 from .forms import RegistroForm
+from django.contrib.auth.decorators import login_required
 
 def catalogo(request):
 
@@ -43,6 +45,7 @@ def catalogo(request):
     )
 
 
+@login_required
 def detalle_producto(request, producto_id):
     producto = get_object_or_404(
         Producto,
@@ -66,7 +69,16 @@ def detalle_producto(request, producto_id):
                     )
                 else:
                     encargo = formulario.save(commit=False)
+
                     encargo.producto = producto
+                    encargo.usuario = request.user
+
+                    encargo.nombre_cliente = (
+                        request.user.get_full_name() or request.user.username
+                    )
+
+                    encargo.correo = request.user.email
+
                     encargo.save()
 
                     producto.stock -= cantidad

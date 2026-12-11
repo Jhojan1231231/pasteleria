@@ -103,7 +103,24 @@
     </header>
 
     <nav>
-        <a href="{% url 'catalogo' %}">Inicio | Catálogo</a>
+    <a href="{% url 'catalogo' %}">Inicio</a>
+    <a href="{% url 'catalogo' %}">Catálogo</a>
+
+    {% if user.is_authenticated %}
+
+        <span>Hola, {{ user.first_name|default:user.username }}</span>
+
+        <form method="POST" action="{% url 'logout' %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+
+    {% else %}
+
+        <a href="{% url 'login' %}">Iniciar sesión</a>
+        <a href="{% url 'registro' %}">Registrarse</a>
+
+    {% endif %}
     </nav>
 
     <main>

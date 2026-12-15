@@ -7,6 +7,7 @@ from django.shortcuts import redirect
 from django.contrib.auth import login
 from .forms import RegistroForm
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 
 def catalogo(request):
 
@@ -45,8 +46,9 @@ def catalogo(request):
     )
 
 
-@login_required
+
 def detalle_producto(request, producto_id):
+
     producto = get_object_or_404(
         Producto,
         id=producto_id,
@@ -54,20 +56,32 @@ def detalle_producto(request, producto_id):
     )
 
     if request.method == 'POST':
+
+        if not request.user.is_authenticated:
+            return redirect_to_login(
+                request.get_full_path(),
+                login_url='login'
+            )
+
         formulario = EncargoForm(request.POST, producto=producto)
 
         if formulario.is_valid():
+
             with transaction.atomic():
+
                 producto.refresh_from_db()
 
                 cantidad = formulario.cleaned_data['cantidad']
 
                 if cantidad > producto.stock:
+
                     formulario.add_error(
                         'cantidad',
                         f'Solo quedan {producto.stock} unidades disponibles.'
                     )
+
                 else:
+
                     encargo = formulario.save(commit=False)
 
                     encargo.producto = producto
@@ -88,6 +102,7 @@ def detalle_producto(request, producto_id):
                         'comprobante',
                         codigo=encargo.codigo
                     )
+
     else:
         formulario = EncargoForm(producto=producto)
 
@@ -101,14 +116,18 @@ def detalle_producto(request, producto_id):
         'pasteleria/detalle.html',
         contexto
     )
+
     
     
 
+@login_required
 def comprobante(request, codigo):
     encargo = get_object_or_404(
         Encargo.objects.select_related('producto'),
-        codigo=codigo
+        codigo=codigo,
+        usuario=request.user
     )
+    
 
     total = encargo.producto.precio * encargo.cantidad
 
@@ -141,3 +160,5 @@ def registro(request):
         'pasteleria/registro.html',
         {'formulario': formulario}
     )    
+
+

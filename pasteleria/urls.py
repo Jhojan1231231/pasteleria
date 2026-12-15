@@ -2,6 +2,7 @@ from django.urls import path
 from django.contrib.auth.views import LoginView, LogoutView
 from . import views
 from . import views, api_views
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
     path('', views.catalogo, name='catalogo'),
@@ -31,4 +32,8 @@ urlpatterns = [
     path('api/productos/', api_views.ProductoListAPIView.as_view(), name='api_productos'),
 
     path('api/productos/<int:pk>/', api_views.ProductoDetailAPIView.as_view(), name='api_producto_detalle'),
+    
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 ]

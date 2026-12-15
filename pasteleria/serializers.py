@@ -104,6 +104,8 @@ class EncargoSerializer(serializers.ModelSerializer):
 
             encargo = Encargo.objects.create(
                 usuario=request.user,
+                nombre_cliente=request.user.get_full_name() or request.user.username,
+                correo=request.user.email,
                 producto=producto,
                 fecha_retiro=validated_data['fecha_retiro'],
                 cantidad=cantidad,

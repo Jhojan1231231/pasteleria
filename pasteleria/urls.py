@@ -1,6 +1,7 @@
 from django.urls import path
 from django.contrib.auth.views import LoginView, LogoutView
 from . import views
+from . import views, api_views
 
 urlpatterns = [
     path('', views.catalogo, name='catalogo'),
@@ -24,4 +25,10 @@ urlpatterns = [
         LogoutView.as_view(next_page='catalogo'),
         name='logout'
     ),
+    
+    path('api/lineas/', api_views.LineaListAPIView.as_view(), name='api_lineas'),
+
+    path('api/productos/', api_views.ProductoListAPIView.as_view(), name='api_productos'),
+
+    path('api/productos/<int:pk>/', api_views.ProductoDetailAPIView.as_view(), name='api_producto_detalle'),
 ]

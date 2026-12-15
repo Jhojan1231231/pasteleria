@@ -1,14 +1,16 @@
 from rest_framework import generics
 from .models import Producto, Linea
 from .serializers import ProductoSerializer, LineaSerializer
-
+from rest_framework.permissions import AllowAny
 
 class LineaListAPIView(generics.ListAPIView):
+    permission_classes = [AllowAny]
     queryset = Linea.objects.all()
     serializer_class = LineaSerializer
 
 
 class ProductoListAPIView(generics.ListAPIView):
+    permission_classes = [AllowAny]
     serializer_class = ProductoSerializer
 
     def get_queryset(self):
@@ -32,6 +34,7 @@ class ProductoListAPIView(generics.ListAPIView):
 
 
 class ProductoDetailAPIView(generics.RetrieveAPIView):
+    permission_classes = [AllowAny]
     serializer_class = ProductoSerializer
 
     def get_queryset(self):

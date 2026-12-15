@@ -1,0 +1,64 @@
+{% extends 'pasteleria/base.html' %}
+
+{% block contenido %}
+
+<h1>Mis encargos</h1>
+
+{% if encargos %}
+
+    {% for encargo in encargos %}
+
+        <div class="encargo">
+
+            <h3>{{ encargo.producto.nombre }}</h3>
+
+            <p>
+                <strong>Código:</strong>
+                {{ encargo.codigo }}
+            </p>
+
+            <p>
+                <strong>Cantidad:</strong>
+                {{ encargo.cantidad }}
+            </p>
+
+            <p>
+                <strong>Fecha de retiro:</strong>
+                {{ encargo.fecha_retiro }}
+            </p>
+
+            <p>
+                <strong>Fecha del encargo:</strong>
+                {{ encargo.fecha_encargo }}
+            </p>
+
+            <p>
+                <strong>Precio unitario:</strong>
+                ${{ encargo.producto.precio|floatformat:0 }}
+            </p>
+
+            <p>
+                <strong>Total:</strong>
+                ${{ encargo.producto.precio|floatformat:0 }}
+                x {{ encargo.cantidad }}
+            </p>
+
+            <a href="{% url 'comprobante' encargo.codigo %}">
+                Ver comprobante
+            </a>
+
+        </div>
+
+        <hr>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>Todavía no tienes encargos registrados.</p>
+
+{% endif %}
+
+<a href="{% url 'catalogo' %}">Volver al catálogo</a>
+
+{% endblock %}

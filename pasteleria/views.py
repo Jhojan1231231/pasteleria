@@ -162,3 +162,19 @@ def registro(request):
     )    
 
 
+@login_required
+def mis_encargos(request):
+
+    encargos = Encargo.objects.filter(
+        usuario=request.user
+    ).select_related('producto').order_by('-fecha_encargo')
+
+    contexto = {
+        'encargos': encargos
+    }
+
+    return render(
+        request,
+        'pasteleria/mis_encargos.html',
+        contexto
+    )

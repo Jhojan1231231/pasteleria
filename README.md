@@ -4,12 +4,15 @@ Aplicación web desarrollada con Django para administrar una pastelería. Permit
 
 ## Integrantes
 
-- [Nombre: Jhojan Mina P.]
+- Jhojan Mina P.
 
 ## URL del proyecto
 
-- Aplicación web: [URL pública pendiente de despliegue]
-- API: [URL pública pendiente de despliegue]
+- **Aplicación web:** https://jhojan.pythonanywhere.com/
+- **Panel administrativo:** https://jhojan.pythonanywhere.com/admin/
+- **API REST:** https://jhojan.pythonanywhere.com/api/
+
+La aplicación se encuentra desplegada y disponible públicamente mediante HTTPS.
 
 ## Funcionalidades
 
@@ -18,6 +21,7 @@ Aplicación web desarrollada con Django para administrar una pastelería. Permit
 - Visualización de detalles y fotografías.
 - Registro e inicio de sesión de usuarios.
 - Creación y consulta de encargos asociados a cada usuario.
+- Protección de los encargos para evitar accesos entre clientes.
 - Validación de datos y fechas de retiro.
 - Control automático del stock.
 - Comprobantes con código único.
@@ -34,33 +38,36 @@ Aplicación web desarrollada con Django para administrar una pastelería. Permit
 - Simple JWT
 - SQLite
 - HTML y CSS
+- Git y GitHub
+- PythonAnywhere (despliegue)
 
 ## Instalación local
 
 1. Clonar o descargar el repositorio.
+
 2. Crear un entorno virtual:
 
-   `python -m venv .venv`
+  python -m venv .venv
 
 3. Activar el entorno virtual en Windows:
 
-   `.venv\Scripts\activate`
+.venv\Scripts\activate
 
 4. Instalar las dependencias:
 
-   `pip install -r requirements.txt`
+pip install -r requirements.txt
 
 5. Ejecutar las migraciones:
 
-   `python manage.py migrate`
+python manage.py migrate
 
 6. Iniciar el servidor:
 
-   `python manage.py runserver`
+python manage.py runserver
 
 7. Abrir en el navegador:
 
-   `http://127.0.0.1:8000/`
+http://127.0.0.1:8000/
 
 ## Administración
 
@@ -83,6 +90,10 @@ Contraseña de las cuentas de prueba: `Inacap.2026`
 
 ## API REST
 
+La API se encuentra disponible en:
+
+`https://jhojan.pythonanywhere.com/api/`
+
 ### API pública
 
 Estas rutas permiten consultar información sin autenticación.
@@ -101,7 +112,7 @@ La lista de productos permite utilizar los siguientes filtros:
 
 Ejemplo:
 
-`/api/productos/?linea=1&buscar=torta`
+`https://jhojan.pythonanywhere.com/api/productos/?linea=1&buscar=torta`
 
 ### Autenticación JWT
 
@@ -123,32 +134,49 @@ Estas rutas requieren autenticación mediante JWT.
 | GET | `/api/encargos/<id>/` | Consulta un encargo propio. | Sí |
 | PATCH | `/api/productos/<id>/` | Modifica información de un producto. Solo personal autorizado. | Sí, staff |
 
-Los usuarios clientes solo pueden consultar sus propios encargos. El personal autorizado puede modificar productos.
+Los usuarios clientes solo pueden consultar sus propios encargos. El personal autorizado (staff), como administración y cocina, puede modificar productos.
 
 No se permite eliminar productos ni encargos mediante la API.
 
 ### Ejemplo de solicitud para crear un encargo
 
-Endpoint:
+**Endpoint:**
 
 `POST /api/encargos/`
 
-Encabezado:
+**Encabezado:**
 
 `Authorization: Bearer <access_token>`
 
-Cuerpo JSON:
+**Cuerpo JSON:**
 
 ```json
 {
     "producto": 1,
-    "fecha_retiro": "2026-12-20",
+    "fecha_retiro": "2027-01-15",
     "cantidad": 1
 }
 ```
 
-La API valida la fecha de retiro, la cantidad solicitada y el stock disponible antes de registrar el encargo.
+La API valida la fecha de retiro, la cantidad solicitada y el stock disponible antes de registrar el encargo. El usuario se obtiene automáticamente a partir del token JWT.
 
 ## Base de datos y archivos
 
 El proyecto utiliza SQLite para almacenar la información y la carpeta `media/` para guardar las fotografías de los productos.
+
+Los archivos estáticos utilizados por la aplicación se recopilan en `staticfiles/` para su publicación en el entorno de producción.
+
+## Despliegue
+
+La aplicación está desplegada en PythonAnywhere.
+
+Configuraciones principales de producción:
+
+- `DEBUG=False`.
+- `SECRET_KEY` configurada mediante variables de entorno.
+- `ALLOWED_HOSTS` configurado para el dominio de producción.
+- HTTPS habilitado.
+- Cookies de sesión y CSRF seguras.
+- Archivos estáticos y multimedia configurados para producción.
+
+Las variables de entorno y las claves privadas de producción no se incluyen en el repositorio.
